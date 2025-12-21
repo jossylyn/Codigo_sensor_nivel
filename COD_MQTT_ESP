@@ -1,0 +1,64 @@
+#include <ESP8266WiFi.h>
+#include <PubSubClient.h>
+
+const char* ssid = "rede-wifi";
+const char* password = "senha-wifi";
+const char* mqtt_server = "XXX.XXX.XXX.XXX";
+  
+WiFiClient espClient;
+PubSubClient client(espClient);
+unsigned long lastMsg = 0;
+#define MSG_BUFFER_SIZE	(50)
+char msg[MSG_BUFFER_SIZE];
+int value = 0;
+
+void setup_wifi() {
+  delay(10);
+  Serial.println(WiFi.macAddress());
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  randomSeed(micros());
+}
+
+void callback(char* topic, byte* payload, unsigned int length) {
+  if ((char)payload[0] == '1') {
+    digitalWrite(2, HIGH);   
+  } 
+  if((char)payload[0] == '0'){
+    digitalWrite(2, LOW); 
+  }  
+}
+
+void reconnect() {
+  while (!client.connected()) {
+    String clientId = "ESP8266Client-";
+    clientId += String(random(0xffff), HEX);
+    if (!client.connect(clientId.c_str())) {
+      delay(5000);
+    }
+  }
+}
+
+void setup() {
+  pinMode(2, OUTPUT);     // Initialize the GPIO02_LED pin as an output
+  Serial.begin(9600);
+  setup_wifi();
+  client.setServer(mqtt_server, 1883);
+  client.setCallback(callback);
+}
+
+void loop() {
+  if(WiFi.status()!= WL_CONNECTED){
+    setup_wifi();    
+  }
+  if (!client.connected()) {
+    reconnect();
+  }
+  client.loop(); 
+}
