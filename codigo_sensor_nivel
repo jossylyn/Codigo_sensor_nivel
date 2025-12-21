@@ -21,7 +21,7 @@ bool horarioDePonta() {
 
   // Se NÃO conseguir obter a hora → LIBERA a bomba
   if (!getLocalTime(&timeinfo)) {
-    Serial.println("⚠️ Hora indisponível - bomba liberada");
+    Serial.println(" Hora indisponível - bomba liberada");
     return false;   // <<< ALTERAÇÃO PRINCIPAL
   }
 
@@ -47,17 +47,17 @@ void callback(char* topic, byte* payload, unsigned int length) {
   if (comando == '1') {
 
     if (horarioDePonta()) {
-      Serial.println("⛔ Bloqueado: horário de ponta");
+      Serial.println(" Bloqueado: horário de ponta");
       digitalWrite(2, LOW);
     } else {
-      Serial.println("✅ Bomba ligada");
+      Serial.println(" Bomba ligada");
       digitalWrite(2, HIGH);
     }
   }
 
   // DESLIGAR (sempre permitido)
   if (comando == '0') {
-    Serial.println("🔌 Bomba desligada");
+    Serial.println(" Bomba desligada");
     digitalWrite(2, LOW);
   }
 }
@@ -114,3 +114,4 @@ void loop() {
 
   client.loop();
 }
+
